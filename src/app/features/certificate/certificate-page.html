@@ -14,14 +14,19 @@
     <p class="muted">Informe seu nome como deseja que apareça no certificado.</p>
   </header>
 
-  <form class="name-form card no-print" (ngSubmit)="saveName()" aria-label="Nome no certificado">
+  <form
+    class="name-form card no-print"
+    [formGroup]="form"
+    (ngSubmit)="saveName()"
+    aria-label="Nome no certificado"
+  >
     <div class="field">
       <label for="nome">Nome completo</label>
       <input
         id="nome"
         type="text"
         autocomplete="name"
-        [formControl]="nameControl"
+        formControlName="name"
         [attr.aria-invalid]="nameControl.invalid && nameControl.touched"
         aria-describedby="nome-ajuda"
       />
@@ -32,7 +37,9 @@
       }
     </div>
     <button type="submit" class="btn btn--primary">Salvar nome</button>
-    <button type="button" class="btn btn--secondary" (click)="print()">Imprimir / salvar PDF</button>
+    <button type="button" class="btn btn--secondary" (click)="print()">
+      Imprimir / salvar PDF
+    </button>
   </form>
 
   <section class="certificate" aria-labelledby="titulo-certificado">

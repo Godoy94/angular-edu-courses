@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CourseService } from '../../core/services/course.service';
 import { ProgressStore } from '../../core/services/progress-store';
@@ -28,10 +28,13 @@ export class CertificatePage {
     certificateCode(this.courseId(), this.completedAt(), this.studentName()),
   );
 
-  readonly nameControl = new FormControl(this.store.studentName(), {
-    nonNullable: true,
-    validators: [Validators.required, Validators.minLength(3), Validators.maxLength(80)],
+  readonly form = new FormGroup({
+    name: new FormControl(this.store.studentName(), {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(3), Validators.maxLength(80)],
+    }),
   });
+  readonly nameControl = this.form.controls.name;
 
   saveName(): void {
     if (this.nameControl.invalid) {
