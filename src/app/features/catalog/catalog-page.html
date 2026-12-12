@@ -1,0 +1,85 @@
+<section class="hero" aria-labelledby="titulo-catalogo">
+  <p class="eyebrow">Trilha Saber</p>
+  <h1 id="titulo-catalogo">Aprenda tecnologia no seu ritmo</h1>
+  <p class="muted">
+    Cursos práticos de front-end, mobile, back-end, dados e carreira, com quizzes ao fim de cada
+    módulo e certificado de conclusão.
+  </p>
+</section>
+
+<form
+  class="filters card"
+  [formGroup]="form"
+  (ngSubmit)="applyFilters()"
+  role="search"
+  aria-label="Filtrar cursos"
+>
+  <div class="field field--search">
+    <label for="busca">Buscar</label>
+    <input
+      id="busca"
+      type="search"
+      formControlName="q"
+      placeholder="Título, tecnologia ou instrutor"
+      autocomplete="off"
+    />
+  </div>
+  <div class="field">
+    <label for="categoria">Categoria</label>
+    <select id="categoria" formControlName="category">
+      <option value="">Todas</option>
+      @for (opt of categoryOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="nivel">Nível</label>
+    <select id="nivel" formControlName="level">
+      <option value="">Todos</option>
+      @for (opt of levelOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="duracao">Duração</label>
+    <select id="duracao" formControlName="duration">
+      <option value="">Qualquer</option>
+      @for (opt of durationOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </div>
+  <button type="submit" class="sr-only">Aplicar filtros</button>
+</form>
+
+<div class="results-bar">
+  <p class="muted" aria-live="polite" aria-atomic="true" data-testid="contador">
+    @if (results().length === 1) {
+      1 curso encontrado
+    } @else {
+      {{ results().length }} cursos encontrados
+    }
+    de {{ totalCourses() }}
+  </p>
+  @if (active()) {
+    <button type="button" class="btn btn--ghost" (click)="clearFilters()">Limpar filtros</button>
+  }
+</div>
+
+@if (results().length > 0) {
+  <ul class="grid" aria-label="Cursos">
+    @for (course of results(); track course.id) {
+      <li>
+        <app-course-card [course]="course" [progress]="progressOf(course.id)" />
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="card empty-state">
+    <h2>Nenhum curso encontrado</h2>
+    <p class="muted">Tente outros termos de busca ou remova alguns filtros.</p>
+    <button type="button" class="btn btn--primary" (click)="clearFilters()">Limpar filtros</button>
+  </div>
+}

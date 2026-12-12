@@ -1,0 +1,142 @@
+@if (course(); as c) {
+  @if (location(); as loc) {
+    <nav class="breadcrumb" aria-label="Trilha de navegação">
+      <ol>
+        <li><a routerLink="/cursos">Cursos</a></li>
+        <li>
+          <a [routerLink]="['/cursos', c.id]">{{ c.title }}</a>
+        </li>
+        <li aria-current="page">{{ loc.lesson.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="player-layout">
+      <article class="lesson card" aria-labelledby="titulo-aula">
+        <p class="eyebrow">
+          Módulo {{ loc.moduleIndex + 1 }} · Aula {{ loc.position + 1 }} de {{ totalLessons() }}
+        </p>
+        <h1 id="titulo-aula">{{ loc.lesson.title }}</h1>
+        <p class="muted meta">
+          {{ loc.lesson.type === 'video' ? 'Videoaula' : 'Leitura' }} ·
+          {{ formatMinutes(loc.lesson.durationMinutes) }}
+        </p>
+
+        @if (loc.lesson.type === 'video') {
+          <figure class="video">
+            <div class="video__screen" [class.is-playing]="playing()">
+              <button
+                type="button"
+                class="video__play"
+                [attr.aria-pressed]="playing()"
+                (click)="togglePlay()"
+              >
+                <span aria-hidden="true">{{ playing() ? '❚❚' : '▶' }}</span>
+                <span class="sr-only">{{ playing() ? 'Pausar' : 'Reproduzir' }} vídeo</span>
+              </button>
+              @if (playing()) {
+                <p class="video__status">Reprodução simulada…</p>
+              }
+            </div>
+            <figcaption class="muted">
+              Vídeo ilustrativo (placeholder). A transcrição está logo abaixo.
+            </figcaption>
+          </figure>
+          <h2 class="content-title">Transcrição</h2>
+        }
+
+        <div class="content">
+          @for (paragraph of loc.lesson.content; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn"
+            [class.btn--success]="completed()"
+            [class.btn--primary]="!completed()"
+            [attr.aria-pressed]="completed()"
+            (click)="toggleComplete()"
+          >
+            <span aria-hidden="true">{{ completed() ? '✓' : '○' }}</span>
+            {{ completed() ? 'Aula concluída' : 'Marcar como concluída' }}
+          </button>
+          @if (isModuleEnd()) {
+            <a class="btn btn--secondary" [routerLink]="['/cursos', c.id, 'modulos', loc.module.id, 'quiz']"
+              >Fazer quiz do módulo</a
+            >
+          }
+        </div>
+        <p class="sr-only" aria-live="polite" role="status">{{ announcement() }}</p>
+
+        <nav class="pager" aria-label="Navegação entre aulas">
+          @if (adjacent().previous; as prev) {
+            <a class="btn btn--ghost" [routerLink]="['/cursos', c.id, 'aulas', prev.id]" rel="prev">
+              ← <span class="sr-only">Aula anterior:</span> {{ prev.title }}
+            </a>
+          } @else {
+            <span></span>
+          }
+          @if (adjacent().next; as next) {
+            <a class="btn btn--ghost" [routerLink]="['/cursos', c.id, 'aulas', next.id]" rel="next">
+              <span class="sr-only">Próxima aula:</span> {{ next.title }} →
+            </a>
+          }
+        </nav>
+      </article>
+
+      <aside class="sidebar card" aria-labelledby="titulo-sumario">
+        <h2 id="titulo-sumario">Sumário</h2>
+        <app-progress-bar [value]="percent()" [label]="'Progresso em ' + c.title" />
+        <nav aria-label="Aulas do curso">
+          @for (module of c.modules; track module.id; let i = $index) {
+            <h3 class="sidebar__module">{{ i + 1 }}. {{ module.title }}</h3>
+            <ul>
+              @for (lesson of module.lessons; track lesson.id) {
+                @let done = store.isLessonCompleted(c.id, lesson.id);
+                <li>
+                  <a
+                    [routerLink]="['/cursos', c.id, 'aulas', lesson.id]"
+                    [class.is-current]="lesson.id === loc.lesson.id"
+                    [attr.aria-current]="lesson.id === loc.lesson.id ? 'page' : null"
+                  >
+                    <span class="dot" [class.dot--done]="done" aria-hidden="true">{{
+                      done ? '✓' : ''
+                    }}</span>
+                    {{ lesson.title }}
+                    @if (done) {
+                      <span class="sr-only">(concluída)</span>
+                    }
+                  </a>
+                </li>
+              }
+              <li>
+                <a [routerLink]="['/cursos', c.id, 'modulos', module.id, 'quiz']">
+                  <span
+                    class="dot"
+                    [class.dot--done]="store.quizRecord(c.id, module.id)?.passed"
+                    aria-hidden="true"
+                    >?</span
+                  >
+                  Quiz do módulo
+                </a>
+              </li>
+            </ul>
+          }
+        </nav>
+      </aside>
+    </div>
+  } @else {
+    <div class="card empty-state">
+      <h1>Aula não encontrada</h1>
+      <p class="muted">Esta aula não faz parte do curso {{ c.title }}.</p>
+      <a [routerLink]="['/cursos', c.id]" class="btn btn--primary">Ver conteúdo do curso</a>
+    </div>
+  }
+} @else {
+  <div class="card empty-state">
+    <h1>Curso não encontrado</h1>
+    <a routerLink="/cursos" class="btn btn--primary">Voltar ao catálogo</a>
+  </div>
+}

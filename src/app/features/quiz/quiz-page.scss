@@ -1,0 +1,110 @@
+.quiz-header {
+  margin-bottom: 1.25rem;
+}
+
+.result {
+  margin-bottom: 1.25rem;
+  border-left: 6px solid var(--color-primary);
+
+  h2:focus {
+    outline: none;
+  }
+}
+
+.result--passed {
+  border-left-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.result--failed {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.result__actions,
+.submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.question {
+  margin: 0 0 1rem;
+  border-width: 1px;
+
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+}
+
+.question--correct {
+  border-color: var(--color-success);
+}
+
+.question--wrong {
+  border-color: var(--color-danger);
+}
+
+.question__number {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+}
+
+.options {
+  clear: both;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+  }
+}
+
+.option--correct {
+  border-color: var(--color-success) !important;
+  background: var(--color-success-soft) !important;
+}
+
+.option--wrong {
+  border-color: var(--color-danger) !important;
+  background: var(--color-danger-soft) !important;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+}
+
+.feedback {
+  margin: 0.75rem 0 0;
+}

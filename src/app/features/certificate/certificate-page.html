@@ -1,0 +1,69 @@
+@if (course(); as c) {
+  <nav class="breadcrumb no-print" aria-label="Trilha de navegação">
+    <ol>
+      <li><a routerLink="/meu-aprendizado">Meu aprendizado</a></li>
+      <li>
+        <a [routerLink]="['/cursos', c.id]">{{ c.title }}</a>
+      </li>
+      <li aria-current="page">Certificado</li>
+    </ol>
+  </nav>
+
+  <header class="no-print">
+    <h1>Parabéns! Você concluiu o curso</h1>
+    <p class="muted">Informe seu nome como deseja que apareça no certificado.</p>
+  </header>
+
+  <form class="name-form card no-print" (ngSubmit)="saveName()" aria-label="Nome no certificado">
+    <div class="field">
+      <label for="nome">Nome completo</label>
+      <input
+        id="nome"
+        type="text"
+        autocomplete="name"
+        [formControl]="nameControl"
+        [attr.aria-invalid]="nameControl.invalid && nameControl.touched"
+        aria-describedby="nome-ajuda"
+      />
+      @if (nameControl.invalid && nameControl.touched) {
+        <span id="nome-ajuda" class="error" role="alert">Informe pelo menos 3 caracteres.</span>
+      } @else {
+        <span id="nome-ajuda" class="hint">Salvo apenas no seu navegador.</span>
+      }
+    </div>
+    <button type="submit" class="btn btn--primary">Salvar nome</button>
+    <button type="button" class="btn btn--secondary" (click)="print()">Imprimir / salvar PDF</button>
+  </form>
+
+  <section class="certificate" aria-labelledby="titulo-certificado">
+    <div class="certificate__inner">
+      <p class="certificate__brand" aria-hidden="true">Trilha <strong>Saber</strong></p>
+      <h2 id="titulo-certificado">Certificado de conclusão</h2>
+      <p>Certificamos que</p>
+      <p class="certificate__name" data-testid="nome-certificado">
+        {{ studentName() || 'Seu nome aqui' }}
+      </p>
+      <p>concluiu com êxito o curso</p>
+      <p class="certificate__course">{{ c.title }}</p>
+      <p>
+        com carga horária de <strong>{{ c.workloadHours }} horas</strong>, em
+        {{ completedAt() | date: 'longDate' }}.
+      </p>
+      <div class="certificate__footer">
+        <div>
+          <span class="signature">{{ c.instructor }}</span>
+          <span class="muted">Instrutor(a)</span>
+        </div>
+        <div>
+          <span class="code" data-testid="codigo">{{ code() }}</span>
+          <span class="muted">Código de verificação</span>
+        </div>
+      </div>
+    </div>
+  </section>
+} @else {
+  <div class="card empty-state">
+    <h1>Curso não encontrado</h1>
+    <a routerLink="/cursos" class="btn btn--primary">Voltar ao catálogo</a>
+  </div>
+}

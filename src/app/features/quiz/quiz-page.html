@@ -1,0 +1,140 @@
+@if (course(); as c) {
+  @if (module(); as m) {
+    <nav class="breadcrumb" aria-label="Trilha de navegação">
+      <ol>
+        <li><a routerLink="/cursos">Cursos</a></li>
+        <li>
+          <a [routerLink]="['/cursos', c.id]">{{ c.title }}</a>
+        </li>
+        <li aria-current="page">Quiz do módulo {{ moduleIndex() + 1 }}</li>
+      </ol>
+    </nav>
+
+    <header class="quiz-header">
+      <p class="eyebrow">Módulo {{ moduleIndex() + 1 }} · {{ m.title }}</p>
+      <h1>Quiz do módulo</h1>
+      <p class="muted">
+        {{ m.quiz.questions.length }} questões · nota mínima para aprovação:
+        {{ m.quiz.passingScore }}%.
+        @if (record(); as r) {
+          Sua melhor nota até agora: <strong>{{ r.bestScore }}%</strong> ({{ r.attempts }}
+          {{ r.attempts === 1 ? 'tentativa' : 'tentativas' }}).
+        }
+      </p>
+    </header>
+
+    @if (result(); as r) {
+      <section
+        class="result card"
+        [class.result--passed]="r.passed"
+        [class.result--failed]="!r.passed"
+        aria-labelledby="titulo-resultado"
+      >
+        <h2 id="titulo-resultado" #resultHeading tabindex="-1">
+          {{ r.passed ? 'Aprovado!' : 'Não foi desta vez' }} — {{ r.score }}%
+        </h2>
+        <p data-testid="placar">
+          Você acertou {{ r.correct }} de {{ r.total }} questões. {{ feedback() }}
+        </p>
+        <div class="result__actions">
+          <button type="button" class="btn btn--secondary" (click)="retry()">
+            Refazer quiz
+          </button>
+          @if (r.passed && nextModule(); as next) {
+            <a class="btn btn--primary" [routerLink]="['/cursos', c.id, 'aulas', next.lessons[0].id]"
+              >Ir para o próximo módulo</a
+            >
+          } @else if (r.passed && coursePercent() === 100) {
+            <a class="btn btn--success" [routerLink]="['/cursos', c.id, 'certificado']"
+              >Ver certificado</a
+            >
+          } @else {
+            <a class="btn btn--ghost" [routerLink]="['/cursos', c.id]">Voltar ao curso</a>
+          }
+        </div>
+      </section>
+    }
+
+    @if (showErrors() && unanswered().length > 0) {
+      <div class="alert alert--danger" role="alert" tabindex="-1" #errorSummary>
+        <strong>Responda todas as questões antes de enviar.</strong>
+        <ul>
+          @for (id of unanswered(); track id) {
+            <li>
+              <a href="#{{ id }}" (click)="focusQuestion($event, id)"
+                >Questão {{ questionNumber(id) }} sem resposta</a
+              >
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form [formGroup]="form()" (ngSubmit)="submit()" novalidate aria-label="Questões do quiz">
+      @for (q of m.quiz.questions; track q.id; let qi = $index) {
+        @let qr = questionResult(q.id);
+        @let control = form().controls[q.id];
+        <fieldset
+          class="question card"
+          [id]="q.id"
+          [class.question--correct]="qr?.correct"
+          [class.question--wrong]="qr && !qr.correct"
+          [attr.aria-invalid]="control?.invalid && control?.touched ? true : null"
+          [attr.aria-describedby]="qr ? q.id + '-feedback' : null"
+        >
+          <legend>
+            <span class="question__number">Questão {{ qi + 1 }}</span>
+            {{ q.prompt }}
+          </legend>
+          <div class="options">
+            @for (opt of q.options; track opt.id; let oi = $index) {
+              <label
+                class="option"
+                [class.option--correct]="qr && opt.id === qr.correctOptionId"
+                [class.option--wrong]="qr && !qr.correct && opt.id === qr.selectedOptionId"
+              >
+                <input
+                  type="radio"
+                  [id]="q.id + '-opcao-' + oi"
+                  [formControlName]="q.id"
+                  [value]="opt.id"
+                  [name]="q.id"
+                />
+                <span>{{ opt.text }}</span>
+              </label>
+            }
+          </div>
+          @if (control?.invalid && control?.touched && showErrors()) {
+            <p class="error">Selecione uma alternativa.</p>
+          }
+          @if (qr) {
+            <p class="feedback" [id]="q.id + '-feedback'">
+              <strong>{{ qr.correct ? 'Correto.' : 'Incorreto.' }}</strong>
+              @if (!qr.correct) {
+                Resposta certa: {{ optionText(q.id, qr.correctOptionId) }}.
+              }
+              {{ q.explanation }}
+            </p>
+          }
+        </fieldset>
+      }
+
+      @if (!result()) {
+        <div class="submit-row">
+          <button type="submit" class="btn btn--primary">Enviar respostas</button>
+          <a class="btn btn--ghost" [routerLink]="['/cursos', c.id]">Cancelar</a>
+        </div>
+      }
+    </form>
+  } @else {
+    <div class="card empty-state">
+      <h1>Módulo não encontrado</h1>
+      <a [routerLink]="['/cursos', c.id]" class="btn btn--primary">Ver conteúdo do curso</a>
+    </div>
+  }
+} @else {
+  <div class="card empty-state">
+    <h1>Curso não encontrado</h1>
+    <a routerLink="/cursos" class="btn btn--primary">Voltar ao catálogo</a>
+  </div>
+}

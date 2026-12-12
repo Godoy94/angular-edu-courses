@@ -1,0 +1,100 @@
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+
+  .field {
+    flex: 1 1 280px;
+  }
+
+  .btn {
+    margin-top: 1.55rem;
+  }
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.certificate {
+  background: linear-gradient(135deg, #5b3df5, #9775fa);
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.certificate__inner {
+  background: #fffdf7;
+  border-radius: 12px;
+  border: 2px solid #e8dfc4;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  text-align: center;
+
+  p {
+    margin: 0.4rem 0;
+  }
+}
+
+.certificate__brand {
+  font-size: 1.1rem;
+  color: var(--color-muted);
+}
+
+h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin: 0.5rem 0 1rem;
+}
+
+.certificate__name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-style: italic;
+  color: var(--color-primary-dark);
+  border-bottom: 1px solid #d8cfb4;
+  display: inline-block;
+  padding: 0 1.5rem 0.25rem;
+}
+
+.certificate__course {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.certificate__footer {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 2rem;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+  }
+}
+
+.signature {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  border-bottom: 1px solid #d8cfb4;
+  padding-bottom: 0.25rem;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #d8cfb4;
+  padding-bottom: 0.25rem;
+}

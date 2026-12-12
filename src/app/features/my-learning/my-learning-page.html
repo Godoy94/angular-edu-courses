@@ -1,0 +1,112 @@
+<header class="page-header">
+  <p class="eyebrow">Painel do aluno</p>
+  <h1>Meu aprendizado</h1>
+  <p class="muted">Acompanhe seu progresso, retome as aulas e acesse seus certificados.</p>
+</header>
+
+<section class="stats" aria-label="Resumo do seu aprendizado">
+  <div class="stat card">
+    <span class="stat__value" data-testid="stat-andamento">{{ inProgress().length }}</span>
+    <span class="stat__label">Cursos em andamento</span>
+  </div>
+  <div class="stat card">
+    <span class="stat__value" data-testid="stat-concluidos">{{ completed().length }}</span>
+    <span class="stat__label">Cursos concluídos</span>
+  </div>
+  <div class="stat card">
+    <span class="stat__value">{{ store.totalCompletedLessons() }}</span>
+    <span class="stat__label">Aulas concluídas</span>
+  </div>
+  <div class="stat card">
+    <span class="stat__value">{{ averagePercent() }}%</span>
+    <span class="stat__label">Progresso médio</span>
+  </div>
+</section>
+
+@if (enrolled().length === 0) {
+  <div class="card empty-state">
+    <h2>Você ainda não começou nenhum curso</h2>
+    <p class="muted">Explore o catálogo e dê o primeiro passo na sua trilha.</p>
+    <a routerLink="/cursos" class="btn btn--primary">Explorar cursos</a>
+  </div>
+} @else {
+  <section aria-labelledby="titulo-andamento" class="section">
+    <h2 id="titulo-andamento">Em andamento</h2>
+    @if (inProgress().length === 0) {
+      <p class="muted">Nenhum curso em andamento. Que tal começar um novo?</p>
+    } @else {
+      <ul class="progress-list">
+        @for (item of inProgress(); track item.course.id) {
+          <li class="progress-item card">
+            <div class="progress-item__info">
+              <h3>
+                <a [routerLink]="['/cursos', item.course.id]">{{ item.course.title }}</a>
+              </h3>
+              <p class="muted">
+                {{ item.progress.completedLessons.length }} de
+                {{ lessonsCount(item.course.id) }} aulas concluídas
+              </p>
+              <app-progress-bar
+                [value]="item.percent"
+                [label]="'Progresso em ' + item.course.title"
+              />
+            </div>
+            @if (continueLessonId(item.course.id); as lessonId) {
+              <a
+                class="btn btn--primary"
+                [routerLink]="['/cursos', item.course.id, 'aulas', lessonId]"
+                [attr.aria-label]="'Continuar ' + item.course.title"
+                >Continuar</a
+              >
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section aria-labelledby="titulo-concluidos" class="section">
+    <h2 id="titulo-concluidos">Concluídos e certificados</h2>
+    @if (completed().length === 0) {
+      <p class="muted">
+        Conclua 100% de um curso (aulas e quizzes) para liberar o certificado.
+      </p>
+    } @else {
+      <ul class="progress-list">
+        @for (item of completed(); track item.course.id) {
+          <li class="progress-item card progress-item--done">
+            <div class="progress-item__info">
+              <h3>
+                <a [routerLink]="['/cursos', item.course.id]">{{ item.course.title }}</a>
+              </h3>
+              <p class="muted">
+                Concluído em {{ item.progress.completedAt | date: 'longDate' }}
+              </p>
+              <app-progress-bar
+                [value]="item.percent"
+                [label]="'Progresso em ' + item.course.title"
+              />
+            </div>
+            <a
+              class="btn btn--success"
+              [routerLink]="['/cursos', item.course.id, 'certificado']"
+              [attr.aria-label]="'Ver certificado de ' + item.course.title"
+              >Ver certificado</a
+            >
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+@if (recommendations().length > 0) {
+  <section aria-labelledby="titulo-recomendados" class="section">
+    <h2 id="titulo-recomendados">Recomendados para você</h2>
+    <ul class="grid">
+      @for (course of recommendations(); track course.id) {
+        <li><app-course-card [course]="course" /></li>
+      }
+    </ul>
+  </section>
+}

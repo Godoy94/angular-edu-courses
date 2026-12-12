@@ -1,0 +1,114 @@
+@if (course(); as c) {
+  <nav class="breadcrumb" aria-label="Trilha de navegação">
+    <ol>
+      <li><a routerLink="/cursos">Cursos</a></li>
+      <li aria-current="page">{{ c.title }}</li>
+    </ol>
+  </nav>
+
+  @if (certificado() === 'bloqueado' && !completed()) {
+    <div class="alert alert--warning" role="alert">
+      O certificado é liberado quando você conclui 100% do curso (todas as aulas e quizzes).
+    </div>
+  }
+
+  <section class="header card" [style.--accent]="c.color">
+    <div class="header__info">
+      <div class="badges">
+        <span class="badge badge--primary">{{ categoryLabel() }}</span>
+        <span class="badge">{{ levelLabel() }}</span>
+      </div>
+      <h1>{{ c.title }}</h1>
+      <p class="lead">{{ c.subtitle }}</p>
+      <p class="muted">{{ c.description }}</p>
+      <dl class="stats">
+        <div>
+          <dt>Carga horária</dt>
+          <dd>{{ c.workloadHours }} h</dd>
+        </div>
+        <div>
+          <dt>Aulas</dt>
+          <dd>{{ lessonsCount() }} ({{ duration() }})</dd>
+        </div>
+        <div>
+          <dt>Instrutor(a)</dt>
+          <dd>{{ c.instructor }}</dd>
+        </div>
+        <div>
+          <dt>Avaliação</dt>
+          <dd>{{ c.rating | number: '1.1-1' }} · {{ c.students | number }} alunos</dd>
+        </div>
+      </dl>
+    </div>
+
+    <aside class="header__cta" aria-label="Seu progresso">
+      @if (started()) {
+        <p class="cta-label">Seu progresso</p>
+        <app-progress-bar [value]="percent()" [label]="'Progresso em ' + c.title" />
+      }
+      @if (completed()) {
+        <a class="btn btn--success" [routerLink]="['/cursos', c.id, 'certificado']"
+          >Ver certificado</a
+        >
+      }
+      @if (nextLessonId(); as lessonId) {
+        <a
+          class="btn"
+          [class.btn--primary]="!completed()"
+          [class.btn--secondary]="completed()"
+          [routerLink]="['/cursos', c.id, 'aulas', lessonId]"
+        >
+          {{ completed() ? 'Rever aulas' : started() ? 'Continuar curso' : 'Começar curso' }}
+        </a>
+      }
+      @if (started()) {
+        <button type="button" class="btn btn--ghost" (click)="resetProgress()">
+          Reiniciar progresso
+        </button>
+      }
+    </aside>
+  </section>
+
+  <section class="curriculum" aria-labelledby="titulo-conteudo">
+    <h2 id="titulo-conteudo">Conteúdo do curso</h2>
+    @for (module of c.modules; track module.id; let i = $index) {
+      <section class="module card" [attr.aria-labelledby]="'modulo-' + module.id">
+        <h3 [id]="'modulo-' + module.id">
+          <span class="module__index">Módulo {{ i + 1 }}</span> {{ module.title }}
+        </h3>
+        <ol class="lessons">
+          @for (lesson of module.lessons; track lesson.id) {
+            @let done = store.isLessonCompleted(c.id, lesson.id);
+            <li [class.is-done]="done">
+              <span class="status" aria-hidden="true">{{ done ? '✓' : '○' }}</span>
+              <a [routerLink]="['/cursos', c.id, 'aulas', lesson.id]">{{ lesson.title }}</a>
+              <span class="sr-only">{{ done ? '(concluída)' : '(pendente)' }}</span>
+              <span class="lesson-meta muted">
+                {{ lesson.type === 'video' ? 'Vídeo' : 'Leitura' }} ·
+                {{ formatMinutes(lesson.durationMinutes) }}
+              </span>
+            </li>
+          }
+          @let quiz = store.quizRecord(c.id, module.id);
+          <li class="quiz-row" [class.is-done]="quiz?.passed">
+            <span class="status" aria-hidden="true">{{ quiz?.passed ? '✓' : '?' }}</span>
+            <a [routerLink]="['/cursos', c.id, 'modulos', module.id, 'quiz']">Quiz do módulo</a>
+            <span class="lesson-meta muted">
+              @if (quiz) {
+                Melhor nota: {{ quiz.bestScore }}% · {{ quiz.passed ? 'Aprovado' : 'Refazer' }}
+              } @else {
+                {{ module.quiz.questions.length }} questões · mínimo {{ module.quiz.passingScore }}%
+              }
+            </span>
+          </li>
+        </ol>
+      </section>
+    }
+  </section>
+} @else {
+  <div class="card empty-state">
+    <h1>Curso não encontrado</h1>
+    <p class="muted">O curso que você procura não existe ou foi removido.</p>
+    <a routerLink="/cursos" class="btn btn--primary">Voltar ao catálogo</a>
+  </div>
+}
