@@ -63,7 +63,9 @@
             {{ completed() ? 'Aula concluída' : 'Marcar como concluída' }}
           </button>
           @if (isModuleEnd()) {
-            <a class="btn btn--secondary" [routerLink]="['/cursos', c.id, 'modulos', loc.module.id, 'quiz']"
+            <a
+              class="btn btn--secondary"
+              [routerLink]="['/cursos', c.id, 'modulos', loc.module.id, 'quiz']"
               >Fazer quiz do módulo</a
             >
           }

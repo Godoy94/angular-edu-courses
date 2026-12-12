@@ -62,7 +62,8 @@ export function filterCourses(courses: readonly Course[], filters: CourseFilters
   return courses.filter((course) => {
     if (filters.category && course.category !== filters.category) return false;
     if (filters.level && course.level !== filters.level) return false;
-    if (filters.duration && durationRangeOf(course.workloadHours) !== filters.duration) return false;
+    if (filters.duration && durationRangeOf(course.workloadHours) !== filters.duration)
+      return false;
     if (terms.length === 0) return true;
     const haystack = normalizeText(
       [course.title, course.subtitle, course.instructor, ...course.tags].join(' '),

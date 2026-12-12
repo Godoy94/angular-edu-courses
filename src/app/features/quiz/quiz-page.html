@@ -37,11 +37,11 @@
           Você acertou {{ r.correct }} de {{ r.total }} questões. {{ feedback() }}
         </p>
         <div class="result__actions">
-          <button type="button" class="btn btn--secondary" (click)="retry()">
-            Refazer quiz
-          </button>
+          <button type="button" class="btn btn--secondary" (click)="retry()">Refazer quiz</button>
           @if (r.passed && nextModule(); as next) {
-            <a class="btn btn--primary" [routerLink]="['/cursos', c.id, 'aulas', next.lessons[0].id]"
+            <a
+              class="btn btn--primary"
+              [routerLink]="['/cursos', c.id, 'aulas', next.lessons[0].id]"
               >Ir para o próximo módulo</a
             >
           } @else if (r.passed && coursePercent() === 100) {

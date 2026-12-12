@@ -68,9 +68,7 @@
   <section aria-labelledby="titulo-concluidos" class="section">
     <h2 id="titulo-concluidos">Concluídos e certificados</h2>
     @if (completed().length === 0) {
-      <p class="muted">
-        Conclua 100% de um curso (aulas e quizzes) para liberar o certificado.
-      </p>
+      <p class="muted">Conclua 100% de um curso (aulas e quizzes) para liberar o certificado.</p>
     } @else {
       <ul class="progress-list">
         @for (item of completed(); track item.course.id) {
@@ -79,9 +77,7 @@
               <h3>
                 <a [routerLink]="['/cursos', item.course.id]">{{ item.course.title }}</a>
               </h3>
-              <p class="muted">
-                Concluído em {{ item.progress.completedAt | date: 'longDate' }}
-              </p>
+              <p class="muted">Concluído em {{ item.progress.completedAt | date: 'longDate' }}</p>
               <app-progress-bar
                 [value]="item.percent"
                 [label]="'Progresso em ' + item.course.title"

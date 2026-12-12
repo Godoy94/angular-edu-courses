@@ -1,5 +1,9 @@
 /** Gera um código de verificação determinístico (hash FNV-1a) para o certificado fictício. */
-export function certificateCode(courseId: string, completedAt: string, studentName: string): string {
+export function certificateCode(
+  courseId: string,
+  completedAt: string,
+  studentName: string,
+): string {
   const input = `${courseId}|${completedAt}|${studentName.trim().toLowerCase()}`;
   let hash = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {

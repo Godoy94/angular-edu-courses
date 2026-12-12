@@ -41,7 +41,6 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Página não encontrada | Trilha Saber',
-    loadComponent: () =>
-      import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
+    loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
   },
 ];

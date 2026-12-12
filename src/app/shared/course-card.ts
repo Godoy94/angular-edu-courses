@@ -32,10 +32,7 @@ import { ProgressBar } from './progress-bar';
           </li>
         </ul>
         @if (progress() !== null) {
-          <app-progress-bar
-            [value]="progress() ?? 0"
-            [label]="'Progresso em ' + course().title"
-          />
+          <app-progress-bar [value]="progress() ?? 0" [label]="'Progresso em ' + course().title" />
         }
       </div>
     </article>
@@ -51,7 +48,9 @@ import { ProgressBar } from './progress-bar';
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition:
+        transform 0.15s,
+        box-shadow 0.15s;
     }
     .course-card:hover,
     .course-card:focus-within {

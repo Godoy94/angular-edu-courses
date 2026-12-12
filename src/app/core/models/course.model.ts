@@ -1,6 +1,7 @@
 export type CourseLevel = 'iniciante' | 'intermediario' | 'avancado';
 
-export type CourseCategory = 'front-end' | 'back-end' | 'mobile' | 'dados-ia' | 'design' | 'carreira';
+export type CourseCategory =
+  'front-end' | 'back-end' | 'mobile' | 'dados-ia' | 'design' | 'carreira';
 
 export type DurationRange = 'curta' | 'media' | 'longa';
 

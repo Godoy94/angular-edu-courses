@@ -180,12 +180,7 @@ export const COURSES: Course[] = [
             question(
               'rc-q2',
               'Como atualizar o estado com base no valor anterior?',
-              [
-                'setCount(count++)',
-                'count = count + 1',
-                'setCount(c => c + 1)',
-                'this.setState()',
-              ],
+              ['setCount(count++)', 'count = count + 1', 'setCount(c => c + 1)', 'this.setState()'],
               2,
               'A forma funcional garante que você use o valor mais recente.',
             ),
@@ -432,12 +427,7 @@ export const COURSES: Course[] = [
             question(
               'a11y-q2',
               'O que fazer com o foco ao navegar entre páginas de uma SPA?',
-              [
-                'Remover o foco',
-                'Mover o foco para o título principal',
-                'Focar o rodapé',
-                'Nada',
-              ],
+              ['Remover o foco', 'Mover o foco para o título principal', 'Focar o rodapé', 'Nada'],
               1,
               'Mover o foco anuncia a nova página para quem usa leitor de tela.',
             ),
